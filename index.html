@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ИС 2026/27 — Сайт 03: Боевая арена, Банк тем и ИИ-эксперт</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/arena.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">САЙТ 03</span>
+        <div>
+          <h1>Боевая арена ИС</h1>
+          <p class="subtitle">Банк тем ФИПИ • Удачные сочинения • Эксперт К1–К5 и Репетитор</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-btn active" data-tab="topics">1. Банк тем</button>
+        <button class="nav-btn" data-tab="examples">2. Удачные сочинения</button>
+        <button class="nav-btn" data-tab="arena">3. Боевая арена</button>
+        <button class="nav-btn" data-tab="tutor">4. ИИ-репетитор</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="open-backup-modal-btn" class="icon-pill-btn" title="Экспорт и импорт прогресса">
+          Перенос
+        </button>
+        <button id="open-api-modal-btn" class="api-btn" title="Защищённый доступ к Gemini API">
+          <span id="api-status-dot" class="status-dot"></span>
+          <span id="api-status-text">Доступ к ИИ</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- ВКЛАДКА 1: БАНК ТЕМ И ГЕНЕРАТОР БИЛЕТА -->
+    <section id="tab-topics" class="tab-panel active">
+      <div class="panel-header">
+        <div>
+          <h2>Банк реальных тем ФИПИ и экзаменационный билет</h2>
+          <p class="muted" id="topics-loaded-info">Загрузка базы тем...</p>
+        </div>
+        <div class="ticket-controls">
+          <label class="toggle-chip">
+            <input type="checkbox" id="ticket-exclude-done" checked />
+            <span>Без уже написанных</span>
+          </label>
+          <button id="generate-ticket-btn" class="btn-primary">Собрать билет (6 тем)</button>
+        </div>
+      </div>
+
+      <!-- Сгенерированный билет из 6 тем -->
+      <div id="ticket-box" class="ticket-box hidden">
+        <div class="ticket-head">
+          <div>
+            <span class="badge-soft">ЭКЗАМЕНАЦИОННЫЙ КОМПЛЕКТ (2 + 2 + 2)</span>
+            <h3>Выбери 1 из 6 тем — как на реальном экзамене</h3>
+          </div>
+          <div class="ticket-head-btns">
+            <button id="reroll-ticket-btn" class="btn-secondary">Другой билет</button>
+            <button id="close-ticket-btn" class="btn-secondary">Скрыть</button>
+          </div>
+        </div>
+        <div id="ticket-grid" class="ticket-grid"></div>
+      </div>
+
+      <!-- Фильтры каталога -->
+      <div class="filters-panel">
+        <input type="text" id="topics-search" placeholder="Поиск по слову, цитате, автору или году (например: совесть, 2024, война)..." />
+        <select id="topics-section-filter">
+          <option value="all">Все 3 раздела ФИПИ</option>
+          <option value="1">Раздел 1: Духовно-нравственные ориентиры</option>
+          <option value="2">Раздел 2: Семья, общество, Отечество</option>
+          <option value="3">Раздел 3: Природа и культура</option>
+        </select>
+        <select id="topics-subtopic-filter">
+          <option value="all">Все тематические направления</option>
+        </select>
+        <select id="topics-status-filter">
+          <option value="all">Любой статус</option>
+          <option value="todo">Ещё не писала</option>
+          <option value="done">Уже написано ✓</option>
+          <option value="fav">Избранное ★</option>
+        </select>
+      </div>
+
+      <div id="topics-count-info" class="muted small mb-16"></div>
+      <div id="topics-list" class="topics-list"></div>
+      <div id="topics-load-more-wrap" class="load-more-wrap hidden">
+        <button id="topics-load-more-btn" class="btn-secondary">Показать ещё 40 тем</button>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 2: УДАЧНЫЕ ЭТАЛОННЫЕ СОЧИНЕНИЯ -->
+    <section id="tab-examples" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Удачные сочинения (эталоны на 5 из 5)</h2>
+          <p class="muted">Только сильные образцы по схеме 6–7 абзацев на базе наших 26 произведений — с интерактивным «рентгеном» композиции.</p>
+        </div>
+        <label class="toggle-chip accent-chip">
+          <input type="checkbox" id="examples-xray-toggle" checked />
+          <span>Подсветка связок и микровыводов</span>
+        </label>
+      </div>
+
+      <div id="examples-filter-bar" class="filter-bar">
+        <button class="filter-chip active" data-exsec="all">Все разделы</button>
+        <button class="filter-chip" data-exsec="1">Раздел 1</button>
+        <button class="filter-chip" data-exsec="2">Раздел 2</button>
+        <button class="filter-chip" data-exsec="3">Раздел 3</button>
+      </div>
+
+      <div class="examples-layout">
+        <aside id="examples-nav" class="examples-nav"></aside>
+        <article id="examples-reader" class="examples-reader card-box"></article>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 3: БОЕВАЯ АРЕНА И СТРОГИЙ ИИ-ЭКСПЕРТ -->
+    <section id="tab-arena" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Боевая арена и строгая проверка по критериям ФИПИ</h2>
+          <p class="muted">Пиши на время или в спокойном темпе. Счётчик слов работает по официальным правилам ФИПИ, черновик сохраняется автоматически.</p>
+        </div>
+      </div>
+
+      <div class="card-box arena-workspace">
+        <!-- Блок выбора темы -->
+        <div class="arena-topic-bar">
+          <div class="arena-topic-input-wrap">
+            <label for="arena-topic-input">Тема итогового сочинения:</label>
+            <input type="text" id="arena-topic-input" placeholder="Выбери тему на вкладке «Банк тем» или впиши любую формулировку сюда..." />
+          </div>
+          <div class="arena-topic-btns">
+            <select id="arena-topic-section" title="Раздел темы">
+              <option value="1">Раздел 1</option>
+              <option value="2">Раздел 2</option>
+              <option value="3">Раздел 3</option>
+            </select>
+            <button id="arena-random-topic-btn" class="btn-secondary">Случайная тема</button>
+            <button id="arena-to-tutor-btn" class="btn-secondary">Обсудить тезис →</button>
+          </div>
+        </div>
+
+        <!-- Панель таймера и живых метрик ФИПИ -->
+        <div class="arena-toolbar">
+          <div class="timer-box">
+            <span class="timer-label">Экзаменационный таймер</span>
+            <div class="timer-row">
+              <strong id="arena-timer-display" class="timer-clock">03:55:00</strong>
+              <button id="timer-start-btn" class="mini-btn primary">Старт</button>
+              <button id="timer-pause-btn" class="mini-btn">Пауза</button>
+              <button id="timer-reset-btn" class="mini-btn">Сброс</button>
+            </div>
+          </div>
+
+          <div class="fipi-metrics">
+            <div class="metric-pill">
+              <span>Слов по ФИПИ</span>
+              <div class="metric-val-row">
+                <strong id="arena-word-count">0</strong>
+                <span id="arena-word-badge" class="badge-danger">Меньше 250</span>
+              </div>
+            </div>
+            <div class="metric-pill">
+              <span>Абзацев</span>
+              <div class="metric-val-row">
+                <strong id="arena-para-count">0</strong>
+                <span id="arena-para-badge" class="badge-muted">Цель: 6–7</span>
+              </div>
+            </div>
+            <div class="metric-pill">
+              <span>Лимит ошибок К5</span>
+              <div class="metric-val-row">
+                <strong id="arena-k5-limit">0</strong>
+                <span class="badge-muted">до 5 на 100 слов</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Редактор текста -->
+        <textarea
+          id="arena-editor"
+          class="arena-editor"
+          rows="16"
+          placeholder="Пиши сочинение здесь, разделяя абзацы пустой строкой или переносом строки (Enter).&#10;&#10;Ориентир схемы:&#10;1. Вступление и прямой тезис&#10;2. Аргумент 1 + анализ + микровывод&#10;3. Смысловой мостик&#10;4. Аргумент 2 + анализ + микровывод&#10;5. Сравнение двух примеров&#10;6. Заключение"
+        ></textarea>
+
+        <div class="arena-actions">
+          <button id="arena-check-btn" class="btn-primary">Отправить строгому эксперту ФИПИ</button>
+          <button id="arena-mark-done-btn" class="btn-accent">Отметить тему написанной ✓</button>
+          <button id="arena-copy-btn" class="btn-secondary">Скопировать текст</button>
+          <button id="arena-clear-btn" class="btn-secondary">Очистить редактор</button>
+        </div>
+
+        <div id="arena-ai-status" class="ai-status-line hidden"></div>
+      </div>
+
+      <!-- Отчёт эксперта -->
+      <div id="arena-report-container" class="hidden"></div>
+
+      <!-- Архив проверенных сочинений -->
+      <section class="archive-section">
+        <div class="panel-header">
+          <div>
+            <h3>Архив проверенных работ</h3>
+            <p class="muted small">Все проверенные сочинения и разборы эксперта сохраняются в этом браузере.</p>
+          </div>
+          <button id="clear-archive-btn" class="btn-secondary hidden">Очистить архив</button>
+        </div>
+        <div id="arena-archive-list" class="archive-list"></div>
+      </section>
+    </section>
+
+    <!-- ВКЛАДКА 4: ЛИЧНЫЙ ИИ-РЕПЕТИТОР -->
+    <section id="tab-tutor" class="tab-panel">
+      <div class="tutor-layout">
+        <aside class="tutor-sidebar card-box">
+          <div class="tutor-sidebar-head">
+            <h3>Диалоги</h3>
+            <button id="tutor-new-chat-btn" class="mini-btn primary">+ Новый</button>
+          </div>
+          <p class="muted small mb-12">Каждый разбор темы хранится отдельно. История сохраняется автоматически.</p>
+          <div id="tutor-sessions-list" class="tutor-sessions-list"></div>
+        </aside>
+
+        <div class="tutor-main card-box">
+          <div class="tutor-chat-head">
+            <div>
+              <h3 id="tutor-chat-title">Личный репетитор по ИС</h3>
+              <div id="tutor-chat-context" class="muted small">Знает методику 6–7 абзацев и всю базу из 26 произведений</div>
+            </div>
+            <button id="tutor-delete-chat-btn" class="mini-btn danger">Удалить чат</button>
+          </div>
+
+          <div id="tutor-messages" class="tutor-messages"></div>
+
+          <div id="tutor-ai-status" class="ai-status-line hidden"></div>
+
+          <div class="tutor-quick-bar">
+            <button class="quick-prompt-btn" data-prompt="Помоги разобраться в этой теме и наводящими вопросами подведи меня к чёткому тезису (не пиши сочинение за меня).">Разобрать тему и тезис</button>
+            <button class="quick-prompt-btn" data-prompt="Подбери 2 сильные книги из нашей базы 26 произведений под эту тему и подскажи, как связать их в 3-м и 5-м абзацах.">Подобрать 2 книги из базы</button>
+            <button class="quick-prompt-btn" data-prompt="Проверь этот мой абзац на логику, фактическую точность и наличие анализа (без лишней похвалы):&#10;&#10;">Проверить 1 абзац</button>
+            <button class="quick-prompt-btn" data-prompt="Помоги усилить мой мостик (3-й абзац) или сравнение примеров (5-й абзац):&#10;&#10;">Усилить мостик / 5-й абзац</button>
+            <button id="tutor-load-last-review-btn" class="quick-prompt-btn accent">Разобрать последнюю проверку</button>
+          </div>
+
+          <div class="tutor-input-row">
+            <textarea id="tutor-input" rows="2" placeholder="Напиши вопрос, свой тезис или черновой абзац... (Enter — отправить, Shift+Enter — новая строка)"></textarea>
+            <button id="tutor-send-btn" class="btn-primary">Отправить</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ЗАЩИЩЁННАЯ НАСТРОЙКА GEMINI API -->
+  <div id="api-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Защищённый доступ к Gemini API</h3>
+        <button id="close-api-modal-btn" class="icon-close" aria-label="Закрыть">✕</button>
+      </div>
+      <p class="muted small mb-12">
+        Ключ <strong>не хранится</strong> в коде на GitHub — он записывается только в память этого браузера (localStorage) или работает через твой личный прокси.
+      </p>
+
+      <div class="mode-switch mb-12" role="group">
+        <button type="button" class="api-mode-btn active" data-apimode="direct">Ключ в браузере</button>
+        <button type="button" class="api-mode-btn" data-apimode="proxy">Личный прокси (Worker)</button>
+      </div>
+
+      <!-- Режим 1: Ключ локально -->
+      <div id="api-direct-fields" class="form-stack">
+        <label for="api-key-input">Твой Gemini API-ключ:</label>
+        <input type="password" id="api-key-input" placeholder="Вставь ключ из Google AI Studio..." autocomplete="off" />
+        <p class="muted small">
+          Совет: для переноса ключа на телефон/ноутбук жены нажми кнопку ниже — скопируется одноразовая ссылка, которая сама сохранит ключ и сразу сотрёт его из адресной строки.
+        </p>
+        <button type="button" id="copy-magic-link-btn" class="btn-secondary">Скопировать ссылку-активацию для другого устройства</button>
+      </div>
+
+      <!-- Режим 2: Cloudflare Worker прокси -->
+      <div id="api-proxy-fields" class="form-stack hidden">
+        <label for="api-proxy-url">URL прокси-воркера:</label>
+        <input type="url" id="api-proxy-url" placeholder="https://my-gemini-proxy.workers.dev" autocomplete="off" />
+        <label for="api-proxy-token">Личный PIN / пароль доступа к воркеру (если задан):</label>
+        <input type="password" id="api-proxy-token" placeholder="Секретный пароль..." autocomplete="off" />
+      </div>
+
+      <div class="modal-actions">
+        <button id="save-api-btn" class="btn-primary">Сохранить</button>
+        <button id="clear-api-btn" class="btn-secondary">Удалить данные</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ЭКСПОРТ И ИМПОРТ ПРОГРЕССА -->
+  <div id="backup-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Перенос и резервная копия данных</h3>
+        <button id="close-backup-modal-btn" class="icon-close" aria-label="Закрыть">✕</button>
+      </div>
+      <p class="muted small mb-16">
+        Здесь можно сохранить в файл все проверенные сочинения, отработанные темы, избранное и историю диалогов с репетитором (API-ключ в резервную копию не включается ради безопасности).
+      </p>
+      <div class="form-stack">
+        <button id="export-data-btn" class="btn-primary">Скачать резервную копию (.json)</button>
+        <label class="btn-secondary file-upload-label">
+          Загрузить резервную копию (.json)
+          <input type="file" id="import-data-input" accept="application/json" hidden />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- 1. Хранилище и реестр данных -->
+  <script src="js/store.js"></script>
+
+  <!-- 2. База тем (3 раздела), справочник 26 книг и эталонные сочинения -->
+  <script src="data/topics-s1.js"></script>
+  <script src="data/topics-s2.js"></script>
+  <script src="data/topics-s3.js"></script>
+  <script src="data/books-index.js"></script>
+  <script src="data/exemplary-essays.js"></script>
+
+  <!-- 3. Сервисы и модули вкладок -->
+  <script src="js/fipi-counter.js"></script>
+  <script src="js/gemini-examiner.js"></script>
+  <script src="js/topics.js"></script>
+  <script src="js/examples.js"></script>
+  <script src="js/arena.js"></script>
+  <script src="js/tutor.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
